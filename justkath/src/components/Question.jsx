@@ -1,24 +1,28 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { question } from '../data/letter.js'
 
 const LAST = question.noStates.length - 1
+const MARGEN = 10
 
 /**
- * Un salto que se note, pero sin irse al otro extremo de la pantalla:
- * siempre dentro del recuadro y siempre lejos de donde estaba.
+ * Un salto que se note, pero que nunca saque el boton de la pantalla:
+ * el recorrido se calcula con el ancho real del recuadro y del boton,
+ * asi funciona igual en laptop que en celular.
  */
-const RANGO_X = 230
-const RANGO_Y = 90
-const SALTO_MINIMO = 190
+function jump(prev, caja, boton) {
+  if (!caja || !boton) return prev
 
-function jump(prev) {
+  const maxX = Math.max(0, (caja.width - boton.width) / 2 - MARGEN)
+  const maxY = Math.max(0, (caja.height - boton.height) / 2 - MARGEN)
+  // en pantallas angostas conformarse con un salto mas corto
+  const minimo = Math.min(190, Math.max(maxX, maxY) * 1.1)
+
   for (let i = 0; i < 24; i++) {
-    const dx = Math.round((Math.random() * 2 - 1) * RANGO_X)
-    const dy = Math.round((Math.random() * 2 - 1) * RANGO_Y)
-    if (Math.hypot(dx - prev.dx, dy - prev.dy) > SALTO_MINIMO) return { dx, dy }
+    const dx = Math.round((Math.random() * 2 - 1) * maxX)
+    const dy = Math.round((Math.random() * 2 - 1) * maxY)
+    if (Math.hypot(dx - prev.dx, dy - prev.dy) > minimo) return { dx, dy }
   }
-  // si no encontro nada, al lado opuesto y listo
-  return { dx: -prev.dx || RANGO_X, dy: -prev.dy || RANGO_Y }
+  return { dx: -prev.dx, dy: -prev.dy }
 }
 
 export default function Question() {
@@ -26,10 +30,19 @@ export default function Question() {
   const [pos, setPos] = useState({ dx: 0, dy: 0 })
   const [answer, setAnswer] = useState(null)
 
+  const caja = useRef(null)
+  const boton = useRef(null)
+
   function dodge() {
     if (step >= LAST) return
     setStep((s) => s + 1)
-    setPos(jump)
+    setPos((p) =>
+      jump(
+        p,
+        caja.current?.getBoundingClientRect(),
+        boton.current?.getBoundingClientRect()
+      )
+    )
   }
 
   if (answer === 'si') {
@@ -65,13 +78,14 @@ export default function Question() {
       <div className="ask__inner">
         <h2 className="ask__prompt">{question.prompt}</h2>
 
-        <div className="ask__buttons">
+        <div className="ask__buttons" ref={caja}>
           <button className="ask__yes" onClick={() => setAnswer('si')}>
             {question.yes}
           </button>
 
           <button
             className="ask__no"
+            ref={boton}
             style={{ transform: `translate(${pos.dx}px, ${pos.dy}px)` }}
             onMouseEnter={dodge}
             onClick={() => (step >= LAST ? setAnswer('espera') : dodge())}

@@ -48,9 +48,18 @@ export default function Book({ chapter, index, total, onPrev, onNext }) {
 
       <nav className="bookbar">
         <span className="hint">
-          {revealAll
-            ? 'Ya está todo a la vista.'
-            : 'Pasa el mouse por encima del texto para que se aclare.'}
+          {revealAll ? (
+            'Ya está todo a la vista.'
+          ) : (
+            <>
+              <span className="hint--hover">
+                Pasa el mouse por encima del texto para que se aclare.
+              </span>
+              <span className="hint--tap">
+                Toca cada párrafo para que se aclare.
+              </span>
+            </>
+          )}
         </span>
 
         <div className="bookbar__nav">

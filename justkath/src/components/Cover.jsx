@@ -66,8 +66,9 @@ export default function Cover({ onEnter }) {
             Abrir el libro
           </button>
 
-          {tries >= 2 && (
-            <button className="btn btn--ghost" type="button" onClick={onEnter}>
+          {/* a la primera que falla ya aparece la puerta, y bien visible */}
+          {tries >= 1 && (
+            <button className="btn btn--door" type="button" onClick={onEnter}>
               {mercy} →
             </button>
           )}

@@ -37,11 +37,12 @@ export const questions = [
   },
 ]
 
-/** Mensajitos cuando algo no calza. Nunca "incorrecto". */
+/** Mensajitos cuando algo no calza. Nunca "incorrecto", y siempre
+ *  apuntando a la puerta de abajo para que nadie se quede trabado. */
 export const nudges = [
-  'Mmm... casi. Léelo otra vez con calma.',
-  'Algo de ahí no eres tú del todo jsjsj.',
-  'Te juro que sé la respuesta. Inténtalo una vez más.',
+  'Mmm, algo de ahí no eres tú del todo jsjsj. Igual no importa: dale al botón de abajo y entras.',
+  'Ya, esto es culpa mía por ponerme exigente. Abajo tienes la puerta abierta →',
+  'Ok, oficialmente me rindo antes que tú. Abajo, el botón. Pasa nomás.',
 ]
 
 export const mercy = 'Déjame abrirte la puerta'
